@@ -1,0 +1,44 @@
+# woow-mcp-edge: the public door to the Podman MCP products (token URLs only).
+#
+# The Cloudflare Tunnel route for the MCP hostname points at http://localhost:18590.
+# nginx forwards /<product>/private_<token>/mcp to that product's MCP admin on
+# 127.0.0.1:185xx and answers 404 to everything else, so the admin GUIs stay local.
+# Config: ~/.config/woow-mcp-edge/nginx.conf, rendered by scripts/install.sh of
+# WOOWTECH/Woow_podman_mcp_edge from ~/.config/woow-mcp-edge/woow-mcp-edge.env.
+
+[Unit]
+Description=Public MCP edge for the Podman MCP products (token URLs only)
+Documentation=https://github.com/WOOWTECH/Woow_podman_mcp_edge
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=woow-mcp-edge
+Image=docker.io/nginxinc/nginx-unprivileged:1.29.3-alpine
+Pull=never
+# Host network: reach the admins on 127.0.0.1. Listens on 127.0.0.1 only, unless the env file
+# opens the second door (EDGE_REMOTE_PORT, allowed peers only).
+Network=host
+Volume=%h/.config/woow-mcp-edge/nginx.conf:/etc/nginx/nginx.conf:ro,Z
+ReadOnly=true
+Tmpfs=/tmp:rw,size=16m
+DropCapability=ALL
+NoNewPrivileges=true
+Environment=NGINX_ENTRYPOINT_QUIET_LOGS=1
+Label=io.woowtech.app=woow-mcp-edge
+LogDriver=journald
+PodmanArgs=--memory=64m --stop-timeout=10
+HealthCmd=wget -q -O /dev/null http://127.0.0.1:18591/healthz || exit 1
+HealthInterval=60s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=10s
+
+[Service]
+SuccessExitStatus=143
+Restart=always
+RestartSec=5
+TimeoutStartSec=60
+
+[Install]
+WantedBy=default.target

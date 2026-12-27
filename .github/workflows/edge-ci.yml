@@ -1,0 +1,34 @@
+# .github/workflows/edge-ci.yml: repo-specific checks, next to the vendored quadlet-ci.yml
+# (which is checksummed against scripts/lib/quadlet-lib.manifest, so repo-specific jobs live here).
+#
+# tests/test_render.py renders config/nginx.conf with this repo's ql_render and render_args for
+# the example settings and tests/fixtures/*.env and checks doors, peers, hostnames, routes and
+# the masked access log. tests/nginx-t.sh runs the pinned nginx image's `nginx -t` on the same
+# renders.
+name: edge-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  nginx:
+    runs-on: ubuntu-24.04          # apt podman = 4.9.3, systemd 255: same as the WOOWTECH hosts
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install podman
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y podman
+          podman --version
+
+      - name: Render checks (tests/test_render.py)
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+      - name: nginx -t on every render (tests/nginx-t.sh)
+        run: tests/nginx-t.sh

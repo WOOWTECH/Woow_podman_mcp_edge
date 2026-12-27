@@ -1,0 +1,9 @@
+# Variables scripts/install.sh may substitute as @@NAME@@ (quadlet-lib ql_render whitelist).
+# Computed by render_args (scripts/render-args.sh) from ~/.config/woow-mcp-edge/woow-mcp-edge.env:
+EDGE_PEER_LINES
+EDGE_REMOTE_LISTEN_DEFAULT
+EDGE_PRODUCT_SERVER
+# Used only inside config/nginx-product-hosts.conf.in:
+EDGE_PRODUCT_HOST_SUFFIX
+EDGE_PRODUCT_HOST_REGEX
+EDGE_REMOTE_LISTEN
